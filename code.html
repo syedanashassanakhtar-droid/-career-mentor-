@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAP AI-Powered Predictive Career Mentor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #output {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+        }
+        .career-suggestion {
+            background-color: #e8f5e8;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .skills-match {
+            font-style: italic;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <h1>AAP AI-Powered Predictive Career Mentor</h1>
+    <p style="text-align: center;">Enter your details below to get personalized career predictions and advice powered by AI logic.</p>
+
+    <form id="careerForm">
+        <div class="form-group">
+            <label for="currentJob">Current Job/Role (optional):</label>
+            <input type="text" id="currentJob" placeholder="e.g., Software Developer">
+        </div>
+        <div class="form-group">
+            <label for="skills">Your Key Skills (comma-separated):</label>
+            <textarea id="skills" rows="3" placeholder="e.g., Python, Data Analysis, Leadership"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="interests">Career Interests/Goals:</label>
+            <textarea id="interests" rows="3" placeholder="e.g., Advance in tech, Switch to management, Work remotely"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="experience">Years of Experience:</label>
+            <input type="number" id="experience" min="0" placeholder="e.g., 5">
+        </div>
+        <button type="submit">Generate Career Prediction</button>
+    </form>
+
+    <div id="output">
+        <h2>Your Personalized Career Prediction</h2>
+        <div id="advice"></div>
+        <div id="suggestedCareers"></div>
+        <div id="actionSteps"></div>
+    </div>
+
+    <script>
+        // Simple AI-like logic for career mentoring (rule-based simulation).
+        // In a real app, integrate with an AI API like OpenAI GPT via fetch() to a backend.
+        // This uses keyword matching and randomization for demo purposes.
+
+        const careerDatabase = {
+            techSkills: {
+                keywords: ['python', 'java', 'javascript', 'coding', 'programming', 'data', 'ai', 'ml'],
+                suggestions: [
+                    { role: 'Senior Software Engineer', salaryRange: '$120k-$180k', growth: 'High demand in AI/ML' },
+                    { role: 'Data Scientist', salaryRange: '$130k-$200k', growth: 'Booming with big data trends' },
+                    { role: 'DevOps Engineer', salaryRange: '$110k-$160k', growth: 'Essential for cloud computing' }
+                ]
+            },
+            businessSkills: {
+                keywords: ['management', 'leadership', 'sales', 'marketing', 'finance'],
+                suggestions: [
+                    { role: 'Product Manager', salaryRange: '$140k-$190k', growth: 'Key in agile teams' },
+                    { role: 'Marketing Director', salaryRange: '$120k-$170k', growth: 'Digital marketing surge' },
+                    { role: 'Financial Analyst', salaryRange: '$90k-$140k', growth: 'Stable in fintech' }
+                ]
+            },
+            creativeSkills: {
+                keywords: ['design', 'writing', 'art', 'content', 'ux'],
+                suggestions: [
+                    { role: 'UX/UI Designer', salaryRange: '$100k-$150k', growth: 'Rising with app development' },
+                    { role: 'Content Strategist', salaryRange: '$80k-$130k', growth: 'Content is king online' },
+                    { role: 'Graphic Designer', salaryRange: '$70k-$120k', growth: 'Freelance opportunities' }
+                ]
+            }
+        };
+
+        const generalAdvice = [
+            'Upskill in emerging technologies like AI or blockchain.',
+            'Network on LinkedIn and attend industry events.',
+            'Consider certifications (e.g., PMP for management, AWS for tech).',
+            'Build a personal portfolio or GitHub repo.',
+            'Seek mentorship or join professional communities.'
+        ];
+
+        document.getElementById('careerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const skills = document.getElementById('skills').value.toLowerCase().split(',').map(s => s.trim());
+            const interests = document.getElementById('interests').value.toLowerCase();
+            const experience = parseInt(document.getElementById('experience').value) || 0;
+            const currentJob = document.getElementById('currentJob').value.toLowerCase();
+
+            // Show loading
+            document.getElementById('output').style.display = 'block';
+            document.getElementById('advice').innerHTML = '<p class="loading">Analyzing your profile... (Simulating AI processing)</p>';
+
+            // Simulate AI delay
+            setTimeout(() => {
+                // Match skills to category
+                let matchedCategory = null;
+                for (let category in careerDatabase) {
+                    const matchCount = skills.filter(skill => 
+                        careerDatabase[category].keywords.some(kw => skill.includes(kw))
+                    ).length;
+                    if (matchCount > 0) {
+                        matchedCategory = category;
+                        break;
+                    }
+                }
+
+                if (!matchedCategory) {
+                    matchedCategory = Math.random() > 0.5 ? 'techSkills' : 'businessSkills'; // Fallback
+                }
+
+                const suggestions = careerDatabase[matchedCategory].suggestions;
+                const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+
+                // Generate advice based on inputs
+                let adviceText = `Based on your skills in ${skills.slice(0,3).join(', ')} and interests in ${interests}, `;
+                if (experience > 5) {
+                    adviceText += 'with your extensive experience, ';
+                } else if (experience > 0) {
+                    adviceText += 'building on your experience, ';
+                } else {
+                    adviceText += 'as a beginner, ';
+                }
+                adviceText += `you could excel in roles like ${randomSuggestion.role}. `;
+
+                if (currentJob) {
+                    adviceText += `Transitioning from ${currentJob} would leverage your background effectively. `;
+                }
+
+                const skillsMatch = skills.filter(skill => 
+                    careerDatabase[matchedCategory].keywords.some(kw => skill.includes(kw))
+                ).join(', ');
+                adviceText += `<span class="skills-match">Matching skills: ${skillsMatch}</span>`;
+
+                // Suggested careers
+                let suggestedCareersHtml = '<h3>Suggested Career Paths:</h3>';
+                suggestions.forEach(sug => {
+                    suggestedCareersHtml += `<div class="career-suggestion">
+                        <strong>${sug.role}</strong> - ${sug.salaryRange} | ${sug.growth}
+                    </div>`;
+                });
+
+                // Action steps
+                const randomActions = generalAdvice.sort(() => 0.5 - Math.random()).slice(0, 3);
+                let actionStepsHtml = '<h3>Next Steps:</h3><ul>';
+                randomActions.forEach(action => {
+                    actionStepsHtml += `<li>${action}</li>`;
+                });
+                actionStepsHtml += '</ul>';
+
+                // Update output
+                document.getElementById('advice').innerHTML = `<p>${adviceText}</p>`;
+                document.getElementById('suggestedCareers').innerHTML = suggestedCareersHtml;
+                document.getElementById('actionSteps').innerHTML = actionStepsHtml;
+            }, 1500); // 1.5s delay for realism
+        });
+
+        // Note: For real AI integration, replace the simulation with a fetch to an API endpoint.
+        // Example: fetch('https://api.openai.com/v1/chat/completions', { ... }) with your API key.
+        // Ensure CORS and backend handling for production.
+    </script>
+</body>
+</html>
